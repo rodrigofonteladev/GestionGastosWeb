@@ -1,4 +1,4 @@
-const API_AUTH = 'https://appgestiongastos.onrender.com//api/auth';
+const API_AUTH = 'https://appgestiongastos.onrender.com/api/auth';
 const TOKEN_KEY = 'gastos_jwt_token';
 const USER_KEY = 'gastos_auth_username';
 
@@ -96,7 +96,7 @@ loginForm.addEventListener('submit', async (e) => {
     console.error('Error en login:', error);
     mostrarMensaje(
       loginMessage,
-      'No se pudo conectar con el servidor (https://appgestiongastos.onrender.com/). Verifica que el backend esté en ejecución y CORS funcione correctamente.',
+      'No se pudo conectar con el servidor (https://appgestiongastos.onrender.com). Verifica que el backend esté en ejecución y CORS funcione correctamente.',
       'error',
     );
   } finally {

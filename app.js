@@ -1,5 +1,5 @@
-const API_GASTOS = 'https://appgestiongastos.onrender.com//api/gastos';
-const API_CATEGORIAS = 'https://appgestiongastos.onrender.com//api/categorias';
+const API_GASTOS = 'https://appgestiongastos.onrender.com/api/gastos';
+const API_CATEGORIAS = 'https://appgestiongastos.onrender.com/api/categorias';
 const TOKEN_KEY = 'gastos_jwt_token';
 const USER_KEY = 'gastos_auth_username';
 
