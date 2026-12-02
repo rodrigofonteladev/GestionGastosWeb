@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso al Sistema - Gestión de Gastos</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="auth-container">
+      <header class="topbar">
+        <h1 class="auth-titulo">
+          <span aria-hidden="true">&#128272;</span> Acceso al Sistema — Gestión de Gastos
+        </h1>
+      </header>
+
+      <section class="card">
+        <h2>Iniciar Sesión</h2>
+        <form id="loginForm">
+          <div class="form-group auth-field">
+            <label for="loginUsername">Usuario:</label>
+            <input
+              type="text"
+              id="loginUsername"
+              name="username"
+              placeholder="Ingresa tu usuario"
+              required
+            />
+          </div>
+
+          <div class="form-group auth-field">
+            <label for="loginPassword">Contraseña:</label>
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              placeholder="Ingresa tu contraseña"
+              required
+            />
+          </div>
+
+          <div class="form-acciones">
+            <button type="submit" id="btnLogin">Ingresar</button>
+          </div>
+
+          <div id="loginMessage" class="auth-alert oculto" role="alert"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Registrar Nuevo Usuario</h2>
+        <form id="registerForm">
+          <div class="form-group auth-field">
+            <label for="registerUsername">Nuevo Usuario:</label>
+            <input
+              type="text"
+              id="registerUsername"
+              name="username"
+              placeholder="Crea un nombre de usuario"
+              required
+            />
+          </div>
+
+          <div class="form-group auth-field">
+            <label for="registerPassword">Nueva Contraseña:</label>
+            <input
+              type="password"
+              id="registerPassword"
+              name="password"
+              placeholder="Crea una contraseña"
+              required
+            />
+          </div>
+
+          <div class="form-acciones">
+            <button type="submit" id="btnRegister" class="btn-secundario">
+              Registrar Usuario
+            </button>
+          </div>
+
+          <div id="registerMessage" class="auth-alert oculto" role="alert"></div>
+        </form>
+      </section>
+    </main>
+
+    <script src="auth.js"></script>
+  </body>
+</html>

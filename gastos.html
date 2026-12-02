@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Gastos</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <h1>Gestión de Gastos</h1>
+      <div class="usuario-barra">
+        <span id="usuarioActivo" class="usuario-badge"></span>
+        <button type="button" class="btn-secundario btn-sm" onclick="cerrarSesion()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </header>
+
+    <div class="card resumen-card">
+      <div class="resumen-items">
+        <div>
+          <span class="resumen-label">Total gastado</span>
+          <strong id="totalGastado">S/ 0.00</strong>
+        </div>
+        <div>
+          <span class="resumen-label">Registros</span>
+          <strong id="totalRegistros">0</strong>
+        </div>
+      </div>
+      <div class="resumen-acciones">
+        <button type="button" class="btn-secundario" onclick="cargarTodos()">
+          ↻ Actualizar
+        </button>
+        <button type="button" class="btn-info" onclick="abrirModalCategorias()">
+          Categorías
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="tituloFormulario">Registrar Nuevo Gasto</h2>
+      <form id="formGasto">
+        <input type="hidden" id="idGasto" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="descripcion"
+              >Descripción: <span class="requerido">*</span></label
+            >
+            <input
+              type="text"
+              id="descripcion"
+              placeholder="Ej. Compra de alimentos"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="monto">Monto: <span class="requerido">*</span></label>
+            <input
+              type="number"
+              id="monto"
+              placeholder="Ej. 85.50"
+              step="0.01"
+              min="0.01"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="fechaGasto"
+              >Fecha del gasto: <span class="requerido">*</span></label
+            >
+            <input type="date" id="fechaGasto" />
+          </div>
+
+          <div class="form-group">
+            <label for="estado">Estado: <span class="requerido">*</span></label>
+            <select id="estado">
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="PAGADO">Pagado</option>
+              <option value="ANULADO">Anulado</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="categoriaId"
+              >Categoría: <span class="requerido">*</span></label
+            >
+            <select id="categoriaId">
+              <option value="">-- Selecciona una categoría --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="numeroComprobante"
+              >N.° Comprobante: <span class="opcional">(opcional)</span></label
+            >
+            <div class="filtro-box">
+              <input
+                type="text"
+                id="numeroComprobante"
+                placeholder="Ej. BOL-001"
+              />
+              <button
+                type="button"
+                class="btn-info"
+                onclick="cargarPorComprobanteEnFormulario()"
+                title="Buscar y cargar los datos de este comprobante para modificarlos"
+              >
+                🔍 Cargar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-acciones">
+          <button type="submit" id="btnGuardar">Guardar Gasto</button>
+          <button
+            type="button"
+            id="btnCancelar"
+            class="btn-secundario oculto"
+            onclick="cancelarEdicion()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Buscar y Filtrar Gastos</h2>
+      <div class="filtros-grid">
+        <div>
+          <label for="inputBuscarId">Buscar por ID:</label>
+          <div class="filtro-box">
+            <input type="number" id="inputBuscarId" placeholder="Ej. 1" />
+            <button type="button" onclick="buscarPorId()">Buscar</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputBuscarDescripcion">Buscar por descripción:</label>
+          <div class="filtro-box">
+            <input
+              type="text"
+              id="inputBuscarDescripcion"
+              placeholder="Ej. alimentos"
+            />
+            <button type="button" onclick="buscarPorDescripcion()">
+              Buscar
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label>Búsqueda avanzada (descripción + estado):</label>
+          <div class="filtro-box-avanzado">
+            <input
+              type="text"
+              id="inputAvanzadoDescripcion"
+              placeholder="Descripción..."
+            />
+            <select id="inputAvanzadoEstado">
+              <option value="">Todos los estados</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="PAGADO">Pagado</option>
+              <option value="ANULADO">Anulado</option>
+            </select>
+            <button type="button" onclick="buscarAvanzado()">Buscar</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputOrden">Ordenar por fecha:</label>
+          <div class="filtro-box">
+            <select id="inputOrden">
+              <option value="desc">Más reciente primero</option>
+              <option value="asc">Más antiguo primero</option>
+            </select>
+            <button type="button" onclick="listarOrdenados()">Ordenar</button>
+          </div>
+        </div>
+
+        <div class="filtro-span-2">
+          <label for="inputEliminarFecha">Eliminar gastos por fecha:</label>
+          <div class="filtro-box">
+            <input type="date" id="inputEliminarFecha" />
+            <button
+              type="button"
+              class="btn-peligro"
+              onclick="eliminarPorFecha()"
+            >
+              Eliminar por Fecha
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="acciones-filtros">
+        <button type="button" class="btn-secundario" onclick="cargarTodos()">
+          Mostrar Todos
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lista de Gastos</h2>
+      <div class="tabla-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Descripción</th>
+              <th>Monto</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Comprobante</th>
+              <th>Categoría</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaGastos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="modalDetalle" class="modal oculto">
+      <div class="modal-contenido">
+        <div class="modal-header">
+          <h3>Detalle del Gasto con Cálculos</h3>
+          <button
+            type="button"
+            class="btn-cerrar"
+            onclick="cerrarModalDetalle()"
+          >
+            ✕
+          </button>
+        </div>
+        <div id="modalDetalleContenido"></div>
+      </div>
+    </div>
+
+    <div id="modalCategorias" class="modal oculto">
+      <div class="modal-contenido modal-grande">
+        <div class="modal-header">
+          <h3>Gestión de Categorías</h3>
+          <button
+            type="button"
+            class="btn-cerrar"
+            onclick="cerrarModalCategorias()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="tabs-categorias">
+          <button
+            type="button"
+            id="tabBtnActivas"
+            class="tab-btn activo"
+            onclick="cambiarTabCategorias('activas')"
+          >
+            Activas (<span id="contadorActivas">0</span>)
+          </button>
+          <button
+            type="button"
+            id="tabBtnInactivas"
+            class="tab-btn"
+            onclick="cambiarTabCategorias('inactivas')"
+          >
+            Eliminadas (<span id="contadorInactivas">0</span>)
+          </button>
+        </div>
+
+        <div id="seccionCategoriasActivas">
+          <form id="formCategoria">
+            <input type="hidden" id="idCategoria" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="nombreCategoria"
+                  >Nombre: <span class="requerido">*</span></label
+                >
+                <input
+                  type="text"
+                  id="nombreCategoria"
+                  placeholder="Ej. Alimentación"
+                />
+              </div>
+              <div class="form-group">
+                <label for="presupuestoCategoria"
+                  >Presupuesto (S/): <span class="requerido">*</span></label
+                >
+                <input
+                  type="number"
+                  id="presupuestoCategoria"
+                  placeholder="Ej. 500.00"
+                  step="0.01"
+                  min="0"
+                />
+              </div>
+              <div class="form-group form-group-full">
+                <label for="descripcionCategoria">Descripción:</label>
+                <input
+                  type="text"
+                  id="descripcionCategoria"
+                  placeholder="Descripción opcional"
+                />
+              </div>
+            </div>
+            <div class="form-acciones">
+              <button type="submit" id="btnGuardarCategoria">
+                Guardar Categoría
+              </button>
+              <button
+                type="button"
+                class="btn-secundario oculto"
+                id="btnCancelarCategoria"
+                onclick="cancelarEdicionCategoria()"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+
+          <hr />
+          <div class="tabla-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Presupuesto</th>
+                  <th>Total Gastado</th>
+                  <th>N.° Gastos</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCategorias"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="seccionCategoriasInactivas" class="oculto">
+          <p class="nota-inactivas">
+            Estas categorías fueron eliminadas lógicamente. Sus gastos previos se mantienen en el historial y puedes reactivarlas cuando lo necesites.
+          </p>
+          <div class="tabla-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Presupuesto</th>
+                  <th>Total Gastado</th>
+                  <th>N.° Gastos</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCategoriasInactivas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="overlay"
+      class="overlay oculto"
+      onclick="cerrarTodosModales()"
+    ></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
